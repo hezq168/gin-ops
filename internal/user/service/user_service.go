@@ -34,7 +34,7 @@ func NewUserService() UserService {
 
 // Register 注册：检查用户名、加密密码、创建用户
 func (s *userService) Register(username, password, email, phone, nickname string) (*model.User, error) {
-	// 1. 检查用户名是否已存在
+	// 1. 检查用户名是否已存在（err == nil 说明找到了，即用户名已占用）
 	existingUser, _ := s.userRepo.GetByUsername(username)
 	if existingUser != nil {
 		return nil, errors.New("用户名已存在")

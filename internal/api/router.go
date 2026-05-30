@@ -44,7 +44,7 @@ func SetupRouter() *gin.Engine {
 		// 需要认证的路由
 		protected := v1.Group("")
 		protected.Use(middleware.JWTAuth())
-		// protected.Use(middleware.PermissionMiddleware())
+		protected.Use(middleware.PermissionMiddleware())
 		/*
 			/api/v1/user/info - 获取当前用户信息（需要登录）
 			/api/v1/users - 用户列表（需要登录）

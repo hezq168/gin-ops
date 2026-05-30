@@ -64,6 +64,7 @@ func InitDefaultData() {
 		{ID: 104, ParentID: 100, Name: "分配角色", Code: "system:user:assign-role", Type: "button", Path: "", Component: "", Icon: "", Sort: 4, Hidden: false, Status: 1, APIPath: "/users/:id/roles", APIMethod: "POST"},
 		{ID: 105, ParentID: 100, Name: "禁用/启用用户", Code: "system:user:toggle-status", Type: "button", Path: "", Component: "", Icon: "", Sort: 5, Hidden: false, Status: 1, APIPath: "/users/:id/status", APIMethod: "PUT"},
 		{ID: 106, ParentID: 100, Name: "查看用户角色", Code: "system:user:role:list", Type: "button", Path: "", Component: "", Icon: "", Sort: 6, Hidden: false, Status: 1, APIPath: "/users/:id/roles", APIMethod: "GET"},
+		{ID: 116, ParentID: 100, Name: "删除分配角色", Code: "system:user:role:delete-role", Type: "button", Path: "", Component: "", Icon: "", Sort: 7, Hidden: false, Status: 1, APIPath: "/users/:id/roles", APIMethod: "DELETE"},
 
 		// 角色管理
 		{ID: 107, ParentID: 2, Name: "角色管理", Code: "system:role:list", Type: "menu", Path: "/system/roles", Component: "system/RoleList", Icon: "", Sort: 2, Hidden: false, Status: 1, APIPath: "/roles", APIMethod: "GET"},

@@ -232,7 +232,7 @@ watch(checkedKeys, (newKeys) => {
 const loadRoles = async () => {
   try {
     const res = await getRoles()
-    roles.value = res.data || []
+    roles.value = res.data.list || res.data || []
   } catch (error) {
     console.error(error)
   }
