@@ -30,6 +30,19 @@
         </el-table-column>
       </el-table>
 
+      <!-- 分页 -->
+      <div style="display: flex; justify-content: flex-end; margin-top: 16px">
+        <el-pagination
+          v-model:current-page="pagination.page"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="loadRoles"
+          @current-change="loadRoles"
+        />
+      </div>
+
       <!-- 添加角色对话框 -->
       <el-dialog v-model="dialogVisible" title="添加角色" width="500px">
         <el-form :model="roleForm" label-width="80px">
@@ -61,6 +74,12 @@ const loading = ref(false)
 const dialogVisible = ref(false)
 const roles = ref([])
 
+const pagination = reactive({
+  page: 1,
+  pageSize: 10,
+  total: 0
+})
+
 const roleForm = reactive({
   name: '',
   code: '',
@@ -70,8 +89,9 @@ const roleForm = reactive({
 const loadRoles = async () => {
   loading.value = true
   try {
-    const res = await getRoles()
-    roles.value = res.data || []
+    const res = await getRoles({ page: pagination.page, page_size: pagination.pageSize })
+    roles.value = res.data.list || []
+    pagination.total = res.data.total || 0
   } catch (error) {
     console.error(error)
   } finally {
@@ -93,6 +113,7 @@ const handleSubmit = async () => {
     await createRole(roleForm)
     ElMessage.success('添加成功')
     dialogVisible.value = false
+    pagination.page = 1
     loadRoles()
   } catch (error) {
     console.error(error)
@@ -110,6 +131,11 @@ const handleDelete = async (id) => {
     await deleteRole(id)
     
     ElMessage.success('删除成功')
+
+    // 如果当前页只剩一条且不是第一页，回到上一页
+    if (roles.value.length === 1 && pagination.page > 1) {
+      pagination.page--
+    }
     loadRoles()
   } catch (error) {
     if (error !== 'cancel') {

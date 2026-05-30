@@ -63,10 +63,11 @@ export function changePassword(data) {
 
 
 // 获取角色列表
-export function getRoles() {
+export function getRoles(params) {
   return request({
     url: '/roles',
-    method: 'get'
+    method: 'get',
+    params
   })
 }
 

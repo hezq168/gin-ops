@@ -69,7 +69,20 @@ func (h *RoleHandler) CreateRole(c *gin.Context) {
 // @Success 200 {object} response.Response
 // @Router /api/v1/roles [get]
 func (h *RoleHandler) ListRoles(c *gin.Context) {
-	roles, err := h.roleService.ListRoles()
+	pageStr := c.DefaultQuery("page", "1")
+	pageSizeStr := c.DefaultQuery("page_size", "10")
+
+	page, _ := strconv.Atoi(pageStr)
+	pageSize, _ := strconv.Atoi(pageSizeStr)
+
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 || pageSize > 100 {
+		pageSize = 10
+	}
+
+	roles, total, err := h.roleService.ListRoles(page, pageSize)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"code":    500,
@@ -81,7 +94,12 @@ func (h *RoleHandler) ListRoles(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"code":    200,
 		"message": "success",
-		"data":    roles,
+		"data": gin.H{
+			"list":      roles,
+			"total":     total,
+			"page":      page,
+			"page_size": pageSize,
+		},
 	})
 }
 

@@ -57,7 +57,7 @@ func (r *userRepo) List(page, pageSize int) ([]model.User, int64, error) {
 
 	repo.DB.Model(&model.User{}).Count(&total)
 
-	err := repo.DB.Offset(offset).Limit(pageSize).Order("created_at DESC").Find(&users).Error
+	err := repo.DB.Offset(offset).Limit(pageSize).Order("created_at DESC").Preload("Roles").Find(&users).Error
 	if err != nil {
 		return nil, 0, err
 	}

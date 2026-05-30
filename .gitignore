@@ -11,6 +11,3 @@ dist/
 .vscode
 .codebuddy/
 .exe
-# 构建产物
-kube-ops
-kube-ops.exe

@@ -9,7 +9,7 @@ type RoleRepo interface {
 	Create(role *model.Role) error
 	GetByID(id uint) (*model.Role, error)
 	GetByCode(code string) (*model.Role, error)
-	List() ([]model.Role, error)
+	List(page, pageSize int) ([]model.Role, int64, error)
 	Delete(id uint) error
 }
 
@@ -41,10 +41,20 @@ func (r *roleRepo) GetByCode(code string) (*model.Role, error) {
 	return &role, nil
 }
 
-func (r *roleRepo) List() ([]model.Role, error) {
+func (r *roleRepo) List(page, pageSize int) ([]model.Role, int64, error) {
 	var roles []model.Role
-	err := repo.DB.Where("status = ?", 1).Find(&roles).Error
-	return roles, err
+	var total int64
+
+	offset := (page - 1) * pageSize
+
+	repo.DB.Model(&model.Role{}).Where("status = ?", 1).Count(&total)
+
+	err := repo.DB.Where("status = ?", 1).
+		Offset(offset).Limit(pageSize).
+		Order("created_at DESC").
+		Find(&roles).Error
+
+	return roles, total, err
 }
 
 func (r *roleRepo) Delete(id uint) error {

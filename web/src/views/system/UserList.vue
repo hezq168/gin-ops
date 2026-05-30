@@ -71,6 +71,19 @@
         </el-table-column>
       </el-table>
 
+      <!-- 分页 -->
+      <div style="display: flex; justify-content: flex-end; margin-top: 16px">
+        <el-pagination
+          v-model:current-page="pagination.page"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="loadUsers"
+          @current-change="loadUsers"
+        />
+      </div>
+
       <!-- 用户弹窗 -->
       <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑用户' : '添加用户'" width="500px">
         <el-form :model="userForm" label-width="80px">
@@ -182,6 +195,12 @@ const isEdit = ref(false)
 const users = ref([])
 const allRoles = ref([])
 
+const pagination = reactive({
+  page: 1,
+  pageSize: 10,
+  total: 0
+})
+
 const currentUser = ref(null)
 const selectedRoleId = ref(null)
 
@@ -205,28 +224,18 @@ const availableRoles = computed(() => {
 const loadUsers = async () => {
   loading.value = true
   try {
-    const res = await getUsers()
-    const list = res.data.list || []
-
-    users.value = await Promise.all(
-      list.map(async (u) => {
-        try {
-          const roleRes = await getUserRoles(u.id)
-          return { ...u, roles: roleRes.data || [] }
-        } catch {
-          return { ...u, roles: [] }
-        }
-      })
-    )
+    const res = await getUsers({ page: pagination.page, page_size: pagination.pageSize })
+    users.value = res.data.list || []
+    pagination.total = res.data.total || 0
   } finally {
     loading.value = false
   }
 }
 
-/* 获取所有角色 */
+/* 获取所有角色（下拉列表用，不分页） */
 const loadAllRoles = async () => {
-  const res = await getRoles()
-  allRoles.value = res.data || []
+  const res = await getRoles({ page: 1, page_size: 999 })
+  allRoles.value = res.data.list || res.data || []
 }
 
 /* 新增弹窗 */
@@ -270,6 +279,7 @@ const handleSubmit = async () => {
     } else {
       await createUser(userForm)
       ElMessage.success('添加成功')
+      pagination.page = 1
     }
     dialogVisible.value = false
     loadUsers()
@@ -356,7 +366,7 @@ const toggleStatus = async (row) => {
   }
 }
 
-/* 删除 —— 移除重新拉取列表，改为前端精确定向过滤 */
+/* 删除 */
 const handleDelete = async (id) => {
   try {
     await ElMessageBox.confirm('确定删除该用户吗？', '提示', { type: 'warning' })
@@ -364,8 +374,11 @@ const handleDelete = async (id) => {
     await deleteUser(id)
     ElMessage.success('删除成功')
 
-    // 前端直接联动过滤，既提升性能，又规避了多重异步异步队列交替导致的节点残留
-    users.value = users.value.filter(u => u.id !== id)
+    // 如果当前页只剩一条且不是第一页，回到上一页
+    if (users.value.length === 1 && pagination.page > 1) {
+      pagination.page--
+    }
+    loadUsers()
 
     if (currentUser.value && currentUser.value.id === id) {
       roleDialogVisible.value = false

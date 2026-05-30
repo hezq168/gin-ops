@@ -9,7 +9,7 @@ import (
 
 type RoleService interface {
 	CreateRole(name, code, description string) (*model.Role, error)
-	ListRoles() ([]model.Role, error)
+	ListRoles(page, pageSize int) ([]model.Role, int64, error)
 	DeleteRole(id uint) error
 	AssignRole(userID, roleID uint) error
 	GetUserRoles(userID uint) ([]model.Role, error)
@@ -55,8 +55,8 @@ func (s *roleService) CreateRole(name, code, description string) (*model.Role, e
 	return role, nil
 }
 
-func (s *roleService) ListRoles() ([]model.Role, error) {
-	return s.roleRepo.List()
+func (s *roleService) ListRoles(page, pageSize int) ([]model.Role, int64, error) {
+	return s.roleRepo.List(page, pageSize)
 }
 
 func (s *roleService) AssignRole(userID, roleID uint) error {

@@ -46,7 +46,7 @@ func (l *GormZapLogger) Trace(ctx context.Context, begin time.Time, fc func() (s
 	sql, rows := fc()
 	elapsed := time.Since(begin)
 
-	zap.L().Debug("[GORM SQL]",
+	zap.L().Info("[GORM SQL]",
 		zap.String("sql", sql),
 		zap.Duration("cost", elapsed),
 		zap.Int64("rows", rows),
