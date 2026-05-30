@@ -97,7 +97,7 @@ gin-ops/
 
 ### 2. 角色管理
 - ✅ 角色创建
-- ✅ 角色列表查询
+- ✅ 角色列表查询（分页）
 - ✅ 角色删除
 - ✅ 角色权限分配
 - ✅ 用户角色分配
@@ -117,11 +117,12 @@ gin-ops/
 - ✅ 路由守卫权限校验
 
 ### 5. 系统功能
-- ✅ 验证码生成与校验
-- ✅ 操作日志记录（Zap）
-- ✅ 配置热加载（Viper）
+- ✅ 图片验证码（自实现）
+- ✅ 配置热加载（Viper + fsnotify）
+- ✅ API 权限中间件（代码完成，待激活）
 - ✅ 跨域支持（CORS）
 - ✅ API 文档（Swagger）
+- ✅ 前后端一体部署（后端托管 dist）
 
 ---
 
@@ -185,7 +186,15 @@ go run cmd/server/main.go /path/to/config.yaml
 
 服务默认运行在 `http://localhost:8080`
 
-#### 5. 访问 Swagger 文档
+#### 5. 默认管理员账号
+
+```
+用户名：admin
+密码：admin123
+```
+拥有全部菜单和按钮权限。
+
+#### 6. 访问 Swagger 文档
 
 在开发模式下访问：`http://localhost:8080/swagger/index.html`
 
@@ -283,7 +292,7 @@ jwt:
 | GET | `/api/v1/user/info` | 获取当前用户信息 |
 | GET | `/api/v1/user/menus` | 获取用户菜单 |
 | POST | `/api/v1/user/change-password` | 修改密码 |
-| GET | `/api/v1/users` | 获取用户列表 |
+| GET | `/api/v1/users?page=1&page_size=10` | 获取用户列表（分页） |
 | PUT | `/api/v1/users/:id` | 更新用户 |
 | DELETE | `/api/v1/users/:id` | 删除用户 |
 | PUT | `/api/v1/users/:id/status` | 更新用户状态 |
@@ -292,7 +301,7 @@ jwt:
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/api/v1/roles` | 获取角色列表 |
+| GET | `/api/v1/roles?page=1&page_size=10` | 获取角色列表（分页） |
 | POST | `/api/v1/roles` | 创建角色 |
 | DELETE | `/api/v1/roles/:id` | 删除角色 |
 
@@ -385,17 +394,12 @@ const menuTree = computed(() => {
 ```vue
 <template>
   <el-button 
-    v-if="userStore.hasPermission('user:create')" 
+    v-permission="'system:user:add'" 
     @click="handleCreate"
   >
     新增用户
   </el-button>
 </template>
-
-<script setup>
-import { useUserStore } from '@/stores/user'
-const userStore = useUserStore()
-</script>
 ```
 
 #### 4. 路由守卫权限校验
@@ -565,4 +569,4 @@ npm run test
 
 ---
 
-**注意**: 本项目目前处于开发阶段，部分功能可能不稳定，请谨慎用于生产环境。
+**注意**: 本项目已完成 RBAC 核心功能，可作为后台管理系统脚手架直接使用。
