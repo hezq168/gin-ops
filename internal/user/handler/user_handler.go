@@ -281,7 +281,8 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	}
 
 	req.ID = uint(id)
-	req.Status = 1
+	existingUser, _ := h.userService.GetUser(req.ID)
+	req.Status = existingUser.Status // 保持原状态
 
 	if err := h.userService.UpdateUser(&req); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{

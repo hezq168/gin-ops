@@ -90,7 +90,7 @@ func SetupRouter() *gin.Engine {
 			protected.GET("/permissions", rHandler.ListPermissions)
 			// 创建权限
 			protected.POST("/permissions", rHandler.CreatePermission)
-			// 删创权限
+			// 删除权限
 			protected.DELETE("/permissions/:id", rHandler.DeletePermission)
 			// 更新权限
 			protected.PUT("/permissions/:id", rHandler.UpdatePermission)
